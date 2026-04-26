@@ -54,3 +54,100 @@ Escrever código em papel é inviável. Ferramentas genéricas como Google Forms
 ---
 
 ## Estrutura
+
+```
+weprog/
+├── server.js
+├── package.json
+├── .env
+├── .env.example
+├── .gitignore
+├── routes/
+│   ├── auth.js
+│   ├── exams.js
+│   ├── submissions.js
+│   ├── compiler.js
+│   └── behavior.js
+├── controllers/
+│   ├── authController.js
+│   ├── examController.js
+│   ├── submissionController.js
+│   ├── compilerController.js
+│   └── behaviorController.js
+├── middleware/
+│   ├── authMiddleware.js
+│   └── rateLimiter.js
+├── utils/
+│   ├── db.js
+│   ├── tokenGenerator.js
+│   └── behaviorLogger.js
+├── data/          ← gerado automaticamente (gitignored)
+├── temp/          ← arquivos .c temporários (gitignored)
+└── public/
+    ├── index.html
+    ├── secret/
+    │   └── index.html
+    └── assets/
+        ├── css/
+        │   ├── main.css
+        │   ├── student.css
+        │   └── professor.css
+        └── js/
+            ├── student.js
+            └── professor.js
+```
+
+---
+
+## Instalação local
+
+**Pré-requisitos:** Node.js 18+, gcc instalado
+
+```bash
+# Instala dependências
+npm install
+
+# Copia e configura o .env
+cp .env.example .env
+
+# Inicia em modo desenvolvimento
+npm run dev
+```
+
+Acesse:
+- Aluno: `http://localhost:3000`
+- Professor: `http://localhost:3000/secret`
+
+---
+
+## Variáveis de ambiente
+
+| Variável | Descrição |
+|---|---|
+| `PORT` | Porta do servidor (padrão: 3000) |
+| `JWT_SECRET` | Chave de assinatura dos tokens JWT |
+| `NODE_ENV` | `development` ou `production` |
+| `ALLOWED_ORIGIN` | Origem permitida pelo CORS em produção |
+
+---
+
+## Deploy (Render)
+
+1. Suba o repositório no GitHub
+2. Crie um novo **Web Service** no [Render](https://render.com)
+3. Configure as variáveis de ambiente no painel do Render
+4. Build command: `npm install`
+5. Start command: `node server.js`
+
+O gcc já está disponível no ambiente Linux do Render — nenhuma configuração extra necessária.
+
+---
+
+## Linguagens suportadas
+
+| Linguagem | Status |
+|---|---|
+| C | ✅ Disponível |
+| Python | 🔜 Planejado |
+
+---
