@@ -1,6 +1,6 @@
 {
   "name": "weprog",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Web Exams for Programmers",
   "main": "server.js",
   "scripts": {
