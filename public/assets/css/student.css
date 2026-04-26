@@ -1,0 +1,362 @@
+/* ═══════════════════════════════════════════════════════════════
+   WEBPROG — STUDENT.CSS
+   Estilos exclusivos da interface do aluno
+═══════════════════════════════════════════════════════════════ */
+
+/* ─── Home screen ────────────────────────────────────────────── */
+#screen-home {
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.home-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.grid-overlay {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 48px 48px;
+  opacity: 0.35;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+}
+
+.home-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 32px;
+  max-width: 560px;
+}
+
+.home-title {
+  font-size: clamp(2.2rem, 6vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  margin-bottom: 16px;
+}
+.home-title em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.home-sub {
+  color: var(--text-muted);
+  font-size: 1rem;
+  margin-bottom: 40px;
+  line-height: 1.6;
+}
+
+.theme-toggle-wrap {
+  margin-top: 40px;
+}
+
+/* ─── Token input ────────────────────────────────────────────── */
+.token-input-wrap {
+  margin-bottom: 20px;
+}
+
+.token-input {
+  text-align: center;
+  font-family: var(--font-mono) !important;
+  font-size: 2rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  padding: 20px !important;
+}
+
+/* ─── Exam header ────────────────────────────────────────────── */
+.exam-screen {
+  flex-direction: column;
+}
+
+.exam-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  z-index: 100;
+  gap: 16px;
+}
+
+.exam-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.exam-nome-aluno {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.exam-header-center {
+  flex: 1;
+  text-align: center;
+}
+
+.exam-titulo-header {
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.exam-header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+/* ─── Timer ──────────────────────────────────────────────────── */
+.timer-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.timer-label { font-size: 0.65rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+.timer-display {
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+  transition: color 0.3s;
+}
+.timer-display.urgent { color: var(--danger); animation: pulse-timer 1s infinite; }
+@keyframes pulse-timer { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+/* ─── Botão enviar prova ─────────────────────────────────────── */
+.btn-submit-exam {
+  padding: 8px 20px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+.btn-submit-exam:hover { background: var(--accent-hover); }
+
+/* ─── Questões ───────────────────────────────────────────────── */
+.exam-main {
+  margin-top: 60px;
+  padding: 40px 24px;
+  max-width: 960px;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.question-block {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: fadeInUp 0.4s ease both;
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.question-header {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.question-number {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-glow);
+  padding: 4px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.question-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.question-description {
+  background: var(--bg-input);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 16px 20px;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+/* ─── Editor Monaco ──────────────────────────────────────────── */
+.editor-wrap {
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.editor-wrap:focus-within { border-color: var(--border-focus); }
+
+.editor-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+
+.editor-lang-tag {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.btn-run {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid var(--success);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+}
+.btn-run:hover { background: var(--success); color: #fff; }
+.btn-run:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.monaco-container {
+  height: 320px;
+  width: 100%;
+}
+
+/* ─── Terminal / saída ───────────────────────────────────────── */
+.terminal-wrap {
+  background: #0a0c10;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+[data-theme="light"] .terminal-wrap {
+  background: #1a1d27;
+}
+
+.terminal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.terminal-label {
+  font-size: 0.72rem;
+  color: #6b7280;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.terminal-inputs {
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.terminal-inputs label {
+  display: block;
+  font-size: 0.72rem;
+  color: #6b7280;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.terminal-inputs textarea {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 6px;
+  color: #c9d1d9;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  padding: 8px 10px;
+  resize: vertical;
+  min-height: 60px;
+  width: 100%;
+}
+.terminal-inputs textarea:focus {
+  border-color: rgba(74,108,247,0.5);
+  outline: none;
+  box-shadow: none;
+}
+
+.terminal-output {
+  padding: 14px;
+  min-height: 80px;
+  max-height: 200px;
+  overflow-y: auto;
+  color: #c9d1d9;
+  white-space: pre-wrap;
+  word-break: break-all;
+  line-height: 1.6;
+}
+.terminal-output .out-success { color: #c9d1d9; }
+.terminal-output .out-error   { color: #f85149; }
+.terminal-output .out-info    { color: #8b949e; font-style: italic; }
+.terminal-output .out-timeout { color: var(--warning); }
+
+/* ─── Confirmação final ──────────────────────────────────────── */
+.confirm-icon {
+  width: 72px;
+  height: 72px;
+  background: var(--success-bg);
+  color: var(--success);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+.confirm-sub { color: var(--text-muted); font-size: 0.85rem; font-family: var(--font-mono); }

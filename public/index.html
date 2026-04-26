@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WEBProg — Plataforma de Provas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/main.css" />
+  <link rel="stylesheet" href="/assets/css/student.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════ TELA INICIAL -->
+  <div id="screen-home" class="screen active">
+    <div class="home-bg">
+      <div class="grid-overlay"></div>
+    </div>
+    <div class="home-content">
+      <div class="brand">
+        <span class="brand-icon">⬡</span>
+        <span class="brand-name">WEBProg</span>
+      </div>
+      <h1 class="home-title">Plataforma de<br/><em>Provas Online</em></h1>
+      <p class="home-sub">Ambiente seguro para avaliações de programação</p>
+      <button class="btn-primary" id="btn-join">
+        <span>Participar de um Exame</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <div class="theme-toggle-wrap">
+        <button class="theme-toggle" id="theme-toggle" title="Alternar tema">
+          <span class="theme-icon">☀</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════ TELA DE TOKEN -->
+  <div id="screen-token" class="screen">
+    <div class="card-container">
+      <button class="btn-back" id="back-from-token">← Voltar</button>
+      <div class="card">
+        <div class="card-header">
+          <span class="step-tag">Passo 1 de 3</span>
+          <h2>Código de Acesso</h2>
+          <p>Digite o token fornecido pelo seu professor</p>
+        </div>
+        <div class="token-input-wrap">
+          <input
+            type="text"
+            id="input-token"
+            class="token-input"
+            placeholder="Ex: A3F7K2"
+            maxlength="6"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+        <div id="token-error" class="error-msg hidden"></div>
+        <button class="btn-primary full" id="btn-validate-token">
+          <span>Validar Token</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ TELA IDENTIFICAÇÃO -->
+  <div id="screen-identify" class="screen">
+    <div class="card-container">
+      <button class="btn-back" id="back-from-identify">← Voltar</button>
+      <div class="card">
+        <div class="card-header">
+          <span class="step-tag">Passo 2 de 3</span>
+          <h2>Identificação</h2>
+          <p id="exam-title-display">Carregando prova...</p>
+        </div>
+        <div class="form-group">
+          <label for="input-nome">Nome completo</label>
+          <input type="text" id="input-nome" placeholder="Seu nome completo" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="input-turma">Turma</label>
+          <input type="text" id="input-turma" placeholder="Ex: DS1A, INF2B..." autocomplete="off" />
+        </div>
+        <div id="identify-error" class="error-msg hidden"></div>
+        <button class="btn-primary full" id="btn-start-exam">
+          <span>Iniciar Prova</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ TELA DA PROVA -->
+  <div id="screen-exam" class="screen exam-screen">
+
+    <!-- Header fixo da prova -->
+    <header class="exam-header">
+      <div class="exam-header-left">
+        <span class="brand-icon small">⬡</span>
+        <span class="exam-nome-aluno" id="header-nome"></span>
+      </div>
+      <div class="exam-header-center">
+        <span class="exam-titulo-header" id="header-titulo"></span>
+      </div>
+      <div class="exam-header-right">
+        <div id="timer-wrap" class="timer-wrap hidden">
+          <span class="timer-label">Tempo restante</span>
+          <span class="timer-display" id="timer-display">--:--</span>
+        </div>
+        <button class="btn-submit-exam" id="btn-submit-exam">Enviar Prova</button>
+      </div>
+    </header>
+
+    <!-- Conteúdo scrollável das questões -->
+    <main class="exam-main" id="exam-questions-container">
+      <!-- Questões injetadas via JS -->
+    </main>
+
+  </div>
+
+  <!-- ════════════════════════════════════════════════════ TELA DE CONFIRMAÇÃO -->
+  <div id="screen-confirm" class="screen">
+    <div class="card-container">
+      <div class="card center">
+        <div class="confirm-icon">✓</div>
+        <h2>Prova Enviada!</h2>
+        <p>Sua prova foi entregue com sucesso.<br/>Você pode fechar esta janela.</p>
+        <p class="confirm-sub" id="confirm-aluno"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ MODAL GENÉRICO -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal">
+      <h3 id="modal-title"></h3>
+      <p id="modal-body"></p>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="modal-cancel">Cancelar</button>
+        <button class="btn-danger" id="modal-confirm">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Monaco Editor via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"></script>
+  <script src="/assets/js/student.js"></script>
+</body>
+</html>

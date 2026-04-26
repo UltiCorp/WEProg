@@ -1,0 +1,286 @@
+/* ═══════════════════════════════════════════════════════════════
+   WEBPROG — MAIN.CSS
+   Variáveis, reset, utilitários compartilhados (aluno + professor)
+═══════════════════════════════════════════════════════════════ */
+
+/* ─── Fontes ─────────────────────────────────────────────────── */
+:root {
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+  --font-ui: 'Syne', sans-serif;
+}
+
+/* ─── Tema escuro (padrão) ───────────────────────────────────── */
+[data-theme="dark"] {
+  --bg:          #0d0f14;
+  --bg-card:     #13161e;
+  --bg-input:    #1a1d27;
+  --bg-hover:    #1e2130;
+  --border:      #2a2d3a;
+  --border-focus:#4a6cf7;
+  --text:        #e8eaf0;
+  --text-muted:  #6b7280;
+  --text-dim:    #9ca3af;
+  --accent:      #4a6cf7;
+  --accent-glow: rgba(74, 108, 247, 0.25);
+  --accent-hover:#6282f8;
+  --danger:      #ef4444;
+  --danger-bg:   rgba(239, 68, 68, 0.1);
+  --success:     #22c55e;
+  --success-bg:  rgba(34, 197, 94, 0.1);
+  --warning:     #f59e0b;
+  --warning-bg:  rgba(245, 158, 11, 0.1);
+  --shadow:      0 4px 24px rgba(0,0,0,0.5);
+  --shadow-sm:   0 2px 8px rgba(0,0,0,0.3);
+}
+
+/* ─── Tema claro ─────────────────────────────────────────────── */
+[data-theme="light"] {
+  --bg:          #f0f2f8;
+  --bg-card:     #ffffff;
+  --bg-input:    #f4f6fb;
+  --bg-hover:    #e8ecf7;
+  --border:      #d1d5e0;
+  --border-focus:#4a6cf7;
+  --text:        #111827;
+  --text-muted:  #6b7280;
+  --text-dim:    #4b5563;
+  --accent:      #4a6cf7;
+  --accent-glow: rgba(74, 108, 247, 0.15);
+  --accent-hover:#3558e8;
+  --danger:      #dc2626;
+  --danger-bg:   rgba(220, 38, 38, 0.08);
+  --success:     #16a34a;
+  --success-bg:  rgba(22, 163, 74, 0.08);
+  --warning:     #d97706;
+  --warning-bg:  rgba(217, 119, 6, 0.08);
+  --shadow:      0 4px 24px rgba(0,0,0,0.1);
+  --shadow-sm:   0 2px 8px rgba(0,0,0,0.06);
+}
+
+/* ─── Reset ──────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  font-family: var(--font-ui);
+  background: var(--bg);
+  color: var(--text);
+  transition: background 0.3s, color 0.3s;
+  overflow-x: hidden;
+}
+
+/* ─── Screens (navegação sem router) ─────────────────────────── */
+.screen {
+  display: none;
+  min-height: 100vh;
+  width: 100%;
+}
+.screen.active { display: flex; }
+
+/* ─── Botões ─────────────────────────────────────────────────── */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 28px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+  box-shadow: 0 0 0 0 var(--accent-glow);
+}
+.btn-primary:hover {
+  background: var(--accent-hover);
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+.btn-primary:active { transform: scale(0.98); }
+.btn-primary.full { width: 100%; justify-content: center; }
+
+.btn-secondary {
+  padding: 10px 22px;
+  background: transparent;
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.btn-secondary:hover { border-color: var(--accent); background: var(--bg-hover); }
+
+.btn-danger {
+  padding: 10px 22px;
+  background: var(--danger);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.btn-danger:hover { opacity: 0.85; }
+
+.btn-back {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 8px 0;
+  transition: color 0.2s;
+  align-self: flex-start;
+}
+.btn-back:hover { color: var(--text); }
+
+/* ─── Inputs ─────────────────────────────────────────────────── */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+textarea,
+select {
+  width: 100%;
+  padding: 12px 16px;
+  background: var(--bg-input);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+/* ─── Cards ──────────────────────────────────────────────────── */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 40px;
+  box-shadow: var(--shadow);
+  width: 100%;
+  max-width: 480px;
+}
+.card.center { text-align: center; align-items: center; display: flex; flex-direction: column; gap: 16px; }
+
+.card-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 32px 16px;
+  gap: 16px;
+  width: 100%;
+}
+
+.card-header { margin-bottom: 28px; }
+.card-header h2 { font-size: 1.6rem; font-weight: 800; margin: 8px 0 6px; }
+.card-header p { color: var(--text-muted); font-size: 0.9rem; }
+
+/* ─── Formulários ────────────────────────────────────────────── */
+.form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+.form-group label { font-size: 0.85rem; font-weight: 600; color: var(--text-dim); }
+
+/* ─── Tags, badges ───────────────────────────────────────────── */
+.step-tag {
+  display: inline-block;
+  padding: 4px 10px;
+  background: var(--accent-glow);
+  color: var(--accent);
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  letter-spacing: 0.05em;
+}
+
+/* ─── Mensagens de erro ──────────────────────────────────────── */
+.error-msg {
+  padding: 10px 14px;
+  background: var(--danger-bg);
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+  color: var(--danger);
+  font-size: 0.875rem;
+  margin-bottom: 16px;
+}
+.error-msg.hidden { display: none; }
+
+/* ─── Utilitários ────────────────────────────────────────────── */
+.hidden { display: none !important; }
+
+/* ─── Modal ──────────────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  backdrop-filter: blur(4px);
+}
+.modal {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 36px;
+  max-width: 420px;
+  width: 90%;
+  box-shadow: var(--shadow);
+}
+.modal h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 12px; }
+.modal p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 24px; line-height: 1.6; }
+.modal-actions { display: flex; gap: 12px; justify-content: flex-end; }
+
+/* ─── Scrollbar customizada ──────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ─── Toggle de tema ─────────────────────────────────────────── */
+.theme-toggle {
+  background: var(--bg-input);
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: border-color 0.2s, background 0.2s;
+  color: var(--text);
+}
+.theme-toggle:hover { border-color: var(--accent); background: var(--bg-hover); }
+
+/* ─── Brand ──────────────────────────────────────────────────── */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--accent);
+  margin-bottom: 40px;
+}
+.brand-icon { font-size: 1.4rem; }
+.brand-icon.small { font-size: 1rem; }
