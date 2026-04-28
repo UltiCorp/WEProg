@@ -1,63 +1,109 @@
-const db = require('../utils/db');
-const { generateId } = require('../utils/tokenGenerator');
+const { query } = require('../utils/db');
 
-exports.submit = (req, res) => {
+exports.submit = async (req, res) => {
   const { examId, sessionId, nome, turma, respostas, forçado } = req.body;
 
   if (!examId || !sessionId || !nome || !turma)
     return res.status(400).json({ error: 'Dados incompletos' });
 
-  const exam = db.findById('exams', examId);
-  if (!exam) return res.status(404).json({ error: 'Prova não encontrada' });
+  try {
+    const examRes = await query('SELECT * FROM exams WHERE id = $1', [examId]);
+    const exam = examRes.rows[0];
+    if (!exam) return res.status(404).json({ error: 'Prova não encontrada' });
 
-  // Pausada bloqueia envio, exceto envio forçado por tempo
-  if (exam.pausada && !forçado)
-    return res.status(403).json({ error: 'Esta prova está pausada. Aguarde o professor retomar.' });
+    if (exam.pausada && !forçado)
+      return res.status(403).json({ error: 'Esta prova está pausada. Aguarde o professor retomar.' });
 
-  const existing = db.findWhere('submissions', (s) => s.sessionId === sessionId);
-  if (existing.length > 0)
-    return res.status(409).json({ error: 'Prova já enviada' });
+    const existing = await query('SELECT id FROM submissions WHERE session_id = $1', [sessionId]);
+    if (existing.rows.length > 0)
+      return res.status(409).json({ error: 'Prova já enviada' });
 
-  const submission = db.insert('submissions', {
-    id: generateId(),
-    examId,
-    sessionId,
-    nome: nome.trim(),
-    turma: turma.trim(),
-    respostas: respostas || [],
-    entregue: true,
-    forçado: forçado || false,
-    enviadoEm: Date.now(),
-  });
+    const subRes = await query(
+      `INSERT INTO submissions (exam_id, session_id, nome, turma, forcado, entregue, enviado_em)
+       VALUES ($1,$2,$3,$4,$5,TRUE,$6) RETURNING id`,
+      [examId, sessionId, nome.trim(), turma.trim(), forçado || false, Date.now()]
+    );
 
-  res.status(201).json({ ok: true, id: submission.id });
+    const submissionId = subRes.rows[0].id;
+
+    // Salva respostas individuais por questão
+    if (respostas && Array.isArray(respostas)) {
+      for (const r of respostas) {
+        await query(
+          'INSERT INTO respostas (submission_id, pergunta_id, codigo, entradas) VALUES ($1,$2,$3,$4)',
+          [submissionId, r.perguntaId, r.codigo || '', r.entradas || '']
+        );
+      }
+    }
+
+    res.status(201).json({ ok: true, id: submissionId });
+  } catch (err) {
+    res.status(500).json({ error: 'Erro ao enviar prova' });
+  }
 };
 
-exports.listByExam = (req, res) => {
-  const exam = db.findById('exams', req.params.examId);
-  if (!exam) return res.status(404).json({ error: 'Prova não encontrada' });
-  if (exam.professorId !== req.professor.id)
-    return res.status(403).json({ error: 'Acesso negado' });
+exports.listByExam = async (req, res) => {
+  try {
+    const examRes = await query('SELECT * FROM exams WHERE id = $1', [req.params.examId]);
+    const exam = examRes.rows[0];
+    if (!exam) return res.status(404).json({ error: 'Prova não encontrada' });
+    if (exam.professor_id !== req.professor.id)
+      return res.status(403).json({ error: 'Acesso negado' });
 
-  const submissions = db.findWhere('submissions', (s) => s.examId === req.params.examId);
+    const subsRes = await query(
+      'SELECT * FROM submissions WHERE exam_id = $1 ORDER BY enviado_em DESC',
+      [req.params.examId]
+    );
 
-  const behavior = db.readAll('behavior');
-  const result = submissions.map((sub) => {
-    const beh = behavior.find((b) => b.sessionId === sub.sessionId);
-    return { ...sub, comportamento: beh || null };
-  });
+    // Junta comportamento em cada submissão
+    const result = await Promise.all(subsRes.rows.map(async (sub) => {
+      const behRes = await query('SELECT * FROM behavior WHERE session_id = $1', [sub.session_id]);
+      return { ...sub, comportamento: behRes.rows[0] || null };
+    }));
 
-  res.json(result);
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: 'Erro ao listar submissões' });
+  }
 };
 
-exports.getById = (req, res) => {
-  const sub = db.findById('submissions', req.params.id);
-  if (!sub) return res.status(404).json({ error: 'Submissão não encontrada' });
+exports.getById = async (req, res) => {
+  try {
+    const subRes = await query('SELECT * FROM submissions WHERE id = $1', [req.params.id]);
+    const sub = subRes.rows[0];
+    if (!sub) return res.status(404).json({ error: 'Submissão não encontrada' });
 
-  const exam = db.findById('exams', sub.examId);
-  if (!exam || exam.professorId !== req.professor.id)
-    return res.status(403).json({ error: 'Acesso negado' });
+    const examRes = await query('SELECT * FROM exams WHERE id = $1', [sub.exam_id]);
+    const exam = examRes.rows[0];
+    if (!exam || exam.professor_id !== req.professor.id)
+      return res.status(403).json({ error: 'Acesso negado' });
 
-  const beh = db.findWhere('behavior', (b) => b.sessionId === sub.sessionId);
-  res.json({ ...sub, comportamento: beh[0] || null, exam });
+    const perguntasRes = await query(
+      'SELECT * FROM perguntas WHERE exam_id = $1 ORDER BY numero',
+      [exam.id]
+    );
+
+    const respostasRes = await query(
+      'SELECT * FROM respostas WHERE submission_id = $1',
+      [sub.id]
+    );
+
+    const behRes = await query('SELECT * FROM behavior WHERE session_id = $1', [sub.session_id]);
+
+    res.json({
+      ...sub,
+      respostas: respostasRes.rows.map(r => ({
+        perguntaId: r.pergunta_id,
+        codigo: r.codigo,
+        entradas: r.entradas,
+      })),
+      comportamento: behRes.rows[0] || null,
+      exam: {
+        ...exam,
+        perguntas: perguntasRes.rows,
+      },
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Erro ao buscar submissão' });
+  }
 };

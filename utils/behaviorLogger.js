@@ -1,57 +1,50 @@
-const db = require('./db');
-const { generateId } = require('./tokenGenerator');
+const { query } = require('./db');
 
-// Eventos que o frontend do aluno envia
 const VALID_EVENTS = [
-  'copy_attempt',       // Ctrl+C
-  'paste_attempt',      // Ctrl+V
-  'devtools_attempt',   // F12, Ctrl+Shift+I, Ctrl+U
-  'tab_switch',         // visibilitychange
-  'right_click',        // contextmenu
-  'idle',               // parado por muito tempo
-  'focus_lost',         // janela perdeu foco
+  'copy_attempt',
+  'paste_attempt',
+  'devtools_attempt',
+  'tab_switch',
+  'right_click',
+  'focus_lost',
+  'idle',
 ];
 
-function logEvent(sessionId, eventType) {
+async function logEvent(sessionId, eventType) {
   if (!VALID_EVENTS.includes(eventType)) return;
 
-  const all = db.readAll('behavior');
-  const existing = all.find((b) => b.sessionId === sessionId);
+  const now = Date.now();
 
-  if (existing) {
-    if (!existing.events[eventType]) existing.events[eventType] = 0;
-    existing.events[eventType]++;
-    existing.lastActivity = Date.now();
-    db.writeAll('behavior', all);
-  } else {
-    db.insert('behavior', {
-      id: generateId(),
-      sessionId,
-      events: { [eventType]: 1 },
-      lastActivity: Date.now(),
-      createdAt: Date.now(),
-    });
-  }
+  // Upsert — cria se não existe, incrementa se existe
+  await query(`
+    INSERT INTO behavior (session_id, ${eventType}, last_activity, created_at)
+    VALUES ($1, 1, $2, $2)
+    ON CONFLICT (session_id)
+    DO UPDATE SET
+      ${eventType} = behavior.${eventType} + 1,
+      last_activity = $2
+  `, [sessionId, now]);
 }
 
-function getBySession(sessionId) {
-  const all = db.readAll('behavior');
-  return all.find((b) => b.sessionId === sessionId) || null;
+async function getBySession(sessionId) {
+  const res = await query(
+    'SELECT * FROM behavior WHERE session_id = $1',
+    [sessionId]
+  );
+  return res.rows[0] || null;
 }
 
-// Calcula score de suspeita (0 = tranquilo, quanto maior mais suspeito)
-function suspicionScore(behaviorEntry) {
-  if (!behaviorEntry) return 0;
-  const e = behaviorEntry.events;
-  const score =
-    (e.copy_attempt || 0) * 3 +
-    (e.paste_attempt || 0) * 3 +
-    (e.devtools_attempt || 0) * 5 +
-    (e.tab_switch || 0) * 4 +
-    (e.right_click || 0) * 1 +
-    (e.focus_lost || 0) * 2 +
-    (e.idle || 0) * 1;
-  return score;
+function suspicionScore(beh) {
+  if (!beh) return 0;
+  return (
+    (beh.copy_attempt || 0) * 3 +
+    (beh.paste_attempt || 0) * 3 +
+    (beh.devtools_attempt || 0) * 5 +
+    (beh.tab_switch || 0) * 4 +
+    (beh.right_click || 0) * 1 +
+    (beh.focus_lost || 0) * 2 +
+    (beh.idle || 0) * 1
+  );
 }
 
 module.exports = { logEvent, getBySession, suspicionScore, VALID_EVENTS };

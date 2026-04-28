@@ -1,56 +1,32 @@
-// Abstração mínima pro JSON flat file
-// Se quiser migrar pra SQLite/MongoDB, só troca aqui
+const { Pool } = require('pg');
 
-const fs = require('fs');
-const path = require('path');
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.NODE_ENV === 'production'
+    ? { rejectUnauthorized: false }
+    : false,
+});
 
-function getPath(collection) {
-  return path.join(__dirname, '..', 'data', `${collection}.json`);
-}
+// Testa a conexão na inicialização
+pool.connect((err, client, release) => {
+  if (err) {
+    console.error('❌ Erro ao conectar ao PostgreSQL:', err.message);
+    return;
+  }
+  release();
+  console.log('✅ PostgreSQL conectado');
+});
 
-function readAll(collection) {
+// Helper principal — query com parâmetros
+async function query(text, params) {
+  const start = Date.now();
   try {
-    const raw = fs.readFileSync(getPath(collection), 'utf-8');
-    return JSON.parse(raw);
-  } catch {
-    return [];
+    const res = await pool.query(text, params);
+    return res;
+  } catch (err) {
+    console.error('[DB ERROR]', err.message, '\nQuery:', text);
+    throw err;
   }
 }
 
-function writeAll(collection, data) {
-  fs.writeFileSync(getPath(collection), JSON.stringify(data, null, 2));
-}
-
-function findById(collection, id) {
-  return readAll(collection).find((item) => item.id === id) || null;
-}
-
-function findWhere(collection, predicate) {
-  return readAll(collection).filter(predicate);
-}
-
-function insert(collection, item) {
-  const data = readAll(collection);
-  data.push(item);
-  writeAll(collection, data);
-  return item;
-}
-
-function updateById(collection, id, updates) {
-  const data = readAll(collection);
-  const index = data.findIndex((item) => item.id === id);
-  if (index === -1) return null;
-  data[index] = { ...data[index], ...updates };
-  writeAll(collection, data);
-  return data[index];
-}
-
-function deleteById(collection, id) {
-  const data = readAll(collection);
-  const filtered = data.filter((item) => item.id !== id);
-  if (filtered.length === data.length) return false;
-  writeAll(collection, filtered);
-  return true;
-}
-
-module.exports = { readAll, writeAll, findById, findWhere, insert, updateById, deleteById };
+module.exports = { query, pool };
