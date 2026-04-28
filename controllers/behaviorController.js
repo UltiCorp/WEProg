@@ -1,42 +1,53 @@
 const { logEvent, getBySession, suspicionScore } = require('../utils/behaviorLogger');
-const db = require('../utils/db');
+const { query } = require('../utils/db');
 
-exports.log = (req, res) => {
+exports.log = async (req, res) => {
   const { sessionId, evento } = req.body;
   if (!sessionId || !evento)
     return res.status(400).json({ error: 'sessionId e evento são obrigatórios' });
 
-  logEvent(sessionId, evento);
-  res.json({ ok: true });
+  try {
+    await logEvent(sessionId, evento);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Erro ao registrar evento' });
+  }
 };
 
-exports.getBySession = (req, res) => {
-  const beh = getBySession(req.params.sessionId);
-  if (!beh) return res.json({ eventos: {}, score: 0 });
-  res.json({ ...beh, score: suspicionScore(beh) });
+exports.getBySession = async (req, res) => {
+  try {
+    const beh = await getBySession(req.params.sessionId);
+    if (!beh) return res.json({ events: {}, score: 0 });
+    res.json({ ...beh, score: suspicionScore(beh) });
+  } catch (err) {
+    res.status(500).json({ error: 'Erro ao buscar comportamento' });
+  }
 };
 
-exports.getByExam = (req, res) => {
-  const exam = db.findById('exams', req.params.examId);
-  if (!exam) return res.status(404).json({ error: 'Prova não encontrada' });
-  if (exam.professorId !== req.professor.id)
-    return res.status(403).json({ error: 'Acesso negado' });
+exports.getByExam = async (req, res) => {
+  try {
+    const examRes = await query('SELECT * FROM exams WHERE id = $1', [req.params.examId]);
+    const exam = examRes.rows[0];
+    if (!exam) return res.status(404).json({ error: 'Prova não encontrada' });
+    if (exam.professor_id !== req.professor.id)
+      return res.status(403).json({ error: 'Acesso negado' });
 
-  const submissions = db.findWhere('submissions', (s) => s.examId === req.params.examId);
-  const sessionIds = submissions.map((s) => s.sessionId);
+    const subsRes = await query(
+      'SELECT session_id, nome, turma FROM submissions WHERE exam_id = $1',
+      [req.params.examId]
+    );
 
-  const allBehavior = db.readAll('behavior');
-  const result = allBehavior
-    .filter((b) => sessionIds.includes(b.sessionId))
-    .map((b) => {
-      const sub = submissions.find((s) => s.sessionId === b.sessionId);
+    const result = await Promise.all(subsRes.rows.map(async (sub) => {
+      const beh = await getBySession(sub.session_id);
       return {
-        ...b,
-        score: suspicionScore(b),
-        aluno: sub ? { nome: sub.nome, turma: sub.turma } : null,
+        ...beh,
+        score: suspicionScore(beh),
+        aluno: { nome: sub.nome, turma: sub.turma },
       };
-    })
-    .sort((a, b) => b.score - a.score); // mais suspeitos primeiro
+    }));
 
-  res.json(result);
+    res.json(result.sort((a, b) => b.score - a.score));
+  } catch (err) {
+    res.status(500).json({ error: 'Erro ao buscar comportamentos' });
+  }
 };

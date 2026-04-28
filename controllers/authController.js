@@ -1,7 +1,6 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const db = require('../utils/db');
-const { generateId } = require('../utils/tokenGenerator');
+const { query } = require('../utils/db');
 
 function generateToken(professor) {
   return jwt.sign(
@@ -20,22 +19,25 @@ exports.register = async (req, res) => {
   if (senha.length < 8)
     return res.status(400).json({ error: 'Senha deve ter no mínimo 8 caracteres' });
 
-  const existing = db.findWhere('users', (u) => u.email === email.toLowerCase());
-  if (existing.length > 0)
-    return res.status(409).json({ error: 'E-mail já cadastrado' });
+  try {
+    const existing = await query('SELECT id FROM users WHERE email = $1', [email.toLowerCase()]);
+    if (existing.rows.length > 0)
+      return res.status(409).json({ error: 'E-mail já cadastrado' });
 
-  const hash = await bcrypt.hash(senha, 12);
+    const hash = await bcrypt.hash(senha, 12);
+    const now = Date.now();
 
-  const professor = db.insert('users', {
-    id: generateId(),
-    nome: nome.trim(),
-    email: email.toLowerCase().trim(),
-    senha: hash,
-    createdAt: Date.now(),
-  });
+    const result = await query(
+      'INSERT INTO users (nome, email, senha, created_at) VALUES ($1, $2, $3, $4) RETURNING id, nome, email',
+      [nome.trim(), email.toLowerCase().trim(), hash, now]
+    );
 
-  const token = generateToken(professor);
-  res.status(201).json({ token, professor: { id: professor.id, nome: professor.nome, email: professor.email } });
+    const professor = result.rows[0];
+    const token = generateToken(professor);
+    res.status(201).json({ token, professor });
+  } catch (err) {
+    res.status(500).json({ error: 'Erro ao criar conta' });
+  }
 };
 
 exports.login = async (req, res) => {
@@ -44,16 +46,22 @@ exports.login = async (req, res) => {
   if (!email || !senha)
     return res.status(400).json({ error: 'E-mail e senha são obrigatórios' });
 
-  const [professor] = db.findWhere('users', (u) => u.email === email.toLowerCase());
-  if (!professor)
-    return res.status(401).json({ error: 'Credenciais inválidas' });
+  try {
+    const result = await query('SELECT * FROM users WHERE email = $1', [email.toLowerCase()]);
+    const professor = result.rows[0];
 
-  const valid = await bcrypt.compare(senha, professor.senha);
-  if (!valid)
-    return res.status(401).json({ error: 'Credenciais inválidas' });
+    if (!professor)
+      return res.status(401).json({ error: 'Credenciais inválidas' });
 
-  const token = generateToken(professor);
-  res.json({ token, professor: { id: professor.id, nome: professor.nome, email: professor.email } });
+    const valid = await bcrypt.compare(senha, professor.senha);
+    if (!valid)
+      return res.status(401).json({ error: 'Credenciais inválidas' });
+
+    const token = generateToken(professor);
+    res.json({ token, professor: { id: professor.id, nome: professor.nome, email: professor.email } });
+  } catch (err) {
+    res.status(500).json({ error: 'Erro ao fazer login' });
+  }
 };
 
 exports.me = (req, res) => {
@@ -63,9 +71,7 @@ exports.me = (req, res) => {
   try {
     const token = authHeader.split(' ')[1];
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const [professor] = db.findWhere('users', (u) => u.id === decoded.id);
-    if (!professor) return res.status(404).json({ error: 'Usuário não encontrado' });
-    res.json({ id: professor.id, nome: professor.nome, email: professor.email });
+    res.json({ id: decoded.id, nome: decoded.nome, email: decoded.email });
   } catch {
     res.status(401).json({ error: 'Token inválido' });
   }
